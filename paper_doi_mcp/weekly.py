@@ -187,8 +187,7 @@ def notify(results: dict, report_path: str) -> dict:
     notices = len((results.get("retractions") or {}).get("notices") or [])
     errors = [k for k, v in results.items() if isinstance(v, dict) and "error" in v]
     body = f"{new} new citing work(s), {notices} retraction notice(s)" + (f"; failed: {', '.join(errors)}" if errors else "")
-    headers = {"Title": f"Weekly report {results.get('date')}", "Tags": "books" + (",warning" if errors else ""),
-               "Content-Type": "text/plain; charset=utf-8"}
+    headers = {"Title": f"Weekly report {results.get('date')}", "Content-Type": "text/plain; charset=utf-8"}
     if os.environ.get("NTFY_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['NTFY_TOKEN']}"
     req = urllib.request.Request(url, data=body.encode("utf-8"), headers=headers, method="POST")
