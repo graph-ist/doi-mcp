@@ -62,6 +62,9 @@ def test_coverage_report(snap):
 
 def test_weekly_job_writes_a_report_and_survives_a_failing_step(snap, tmp_path, monkeypatch):
     from paper_doi_mcp import weekly
+    from paper_doi_mcp import recap as _recap
+    monkeypatch.setattr(_recap, "NLM_STATE", tmp_path / "no-state.json")
+    monkeypatch.setattr(_recap, "NLM_NOTES", tmp_path / "no-notes")
     monkeypatch.setattr(weekly, "STATE", str(tmp_path / "state"))
     monkeypatch.setattr(weekly, "LAST", str(tmp_path / "state" / "weekly-last.json"))
     monkeypatch.setattr(weekly, "BACKUP_DIR", str(tmp_path / "backups"))
@@ -71,7 +74,8 @@ def test_weekly_job_writes_a_report_and_survives_a_failing_step(snap, tmp_path, 
         return {"maps": [{"name": "Design"}]}
 
     async def refresh(name, new_citing=False, per_seed=25):
-        return {"status": "ok", "new_citing": 3, "retracted": 0}
+        return {"status": "ok", "retracted": 0, "new": [
+            {"doi": f"10.1000/new{i}", "title": f"New work {i}", "first_author": "Rossi", "year": 2026} for i in range(3)]}
 
     async def retractions(dois=None, map=None):
         raise RuntimeError("Crossref down")
@@ -80,7 +84,11 @@ def test_weekly_job_writes_a_report_and_survives_a_failing_step(snap, tmp_path, 
     monkeypatch.setattr(s, "check_retractions", retractions)
     out = asyncio.run(weekly.run(s, knowledge, do_backup=True, do_harvest=False))
     report = open(out["report"], encoding="utf-8").read()
-    assert out["report"].startswith(str(snap / "reports" / "weekly-")) and "**Design**: 3 new citing" in report
+    # the full report stays on the Pi; the vault inbox gets only the short recap, and only when something is new
+    assert out["report"].startswith(str(tmp_path / "state" / "weekly-reports" / "weekly-")) and "**Design**: 3 new citing" in report
+    assert not any(f.startswith("weekly-") for f in os.listdir(snap / "reports"))
+    recap = open(out["recap"], encoding="utf-8").read()
+    assert out["recap"].startswith(str(snap / "reports" / "recap-")) and "*New work 0*" in recap and "https://doi.org/10.1000/new2" in recap
     assert "Crossref down" in report and "**thesis**: 3 items, 1 with a note" in report and "to read or to write up" in report
     assert "note whose item is gone: [[Gone]]" in report
     assert any(f.endswith("knowledge.tar.gz") for f in os.listdir(tmp_path / "backups"))
@@ -153,6 +161,9 @@ def test_search_register_and_search_log(tmp_path, monkeypatch):
 
 def test_weekly_report_lists_searches_and_notifies(snap, tmp_path, monkeypatch):
     from paper_doi_mcp import weekly
+    from paper_doi_mcp import recap as _recap
+    monkeypatch.setattr(_recap, "NLM_STATE", tmp_path / "no-state.json")
+    monkeypatch.setattr(_recap, "NLM_NOTES", tmp_path / "no-notes")
     monkeypatch.setattr(weekly, "STATE", str(tmp_path / "state"))
     monkeypatch.setattr(weekly, "LAST", str(tmp_path / "state" / "weekly-last.json"))
     monkeypatch.setattr(s, "SEARCH_LOG", str(tmp_path / "searches.jsonl"))
@@ -189,5 +200,6 @@ def test_weekly_report_lists_searches_and_notifies(snap, tmp_path, monkeypatch):
     assert out["notify"]["status"] == "sent" and sent["url"] == "https://ntfy.example/topic"
     assert sent["headers"]["Title"].startswith("Weekly report") and sent["headers"]["Authorization"] == "Bearer tk"
     assert "0 new citing work(s), 0 retraction notice(s)" in sent["body"]
+    assert out["recap"] == "nothing new: no recap"
     monkeypatch.delenv("NTFY_URL")
     assert asyncio.run(weekly.run(s, knowledge, do_backup=False, do_harvest=False))["notify"] == {"status": "disabled"}
