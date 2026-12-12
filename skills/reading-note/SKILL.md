@@ -16,7 +16,8 @@ lineage diagram, alias rules). This skill is the order of operations around it.
 
 ## Rules that hold everywhere
 
-- Zotero holds sources and the user's highlights; every note lives in Obsidian; English.
+- Zotero holds sources and the user's highlights; every note lives in Obsidian; English (the PDF
+  comments of step 6 are in Italian).
 - Zotero is the source of `cssclasses` (the item's `sub/` tags without prefix) and `tags`
   (`cited/*`, `core/seminal`): copy, never edit them from the note side.
 - *My Observations* is the user's reading: chat plus Zotero annotations, in the user's words.
@@ -42,7 +43,18 @@ lineage diagram, alias rules). This skill is the order of operations around it.
 5. **Write.** `write_note` in `Zettelkasten/Reading Notes/<title without subtitle>.md`; report the
    validator's warnings. If the user confirms items of *To Verify* later, move them to *Claude's
    Additions* with the page and, on request, `annotate_pdf` the passage.
-6. **Link back.** `refresh_notes_snapshot`; if the work is in a literature map, `map_mark(map,
+6. **Underline the PDF** (since 2026-12-12, the user's rule): every new note on a Zotero item comes
+   with underlines in that item's PDF, done right after `write_note`. `get_annotations(key)` first:
+   if the item already has annotations, add none. Otherwise `annotate_pdf` about 30-40 passages,
+   spread over the text: `red` highlight for the thesis, turns and conclusion (6-10), `yellow`
+   highlight for definitions of key concepts and the sentences the note quotes (10-15), `green`
+   underline for examples, interlocutors and context (12-20). **Never pass `tags`.** Comment in
+   Italian, one or two sentences in plain words: what the passage says and why it matters. No
+   pointer to the note, no "→ Nota", no "§", no links. Copy each passage exactly from
+   `get_fulltext` (5-30 words, not starting or ending on a hyphenated word or a footnote number);
+   if it is not found, shorten it once, then drop it. These underlines are the only Zotero write
+   besides the ones the user asks for.
+7. **Link back.** `refresh_notes_snapshot`; if the work is in a literature map, `map_mark(map,
    [work], "read")`.
 
 ## When to stop and ask
