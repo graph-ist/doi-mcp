@@ -44,10 +44,13 @@ lineage diagram, alias rules). This skill is the order of operations around it.
    validator's warnings. If the user confirms items of *To Verify* later, move them to *Claude's
    Additions* with the page and, on request, `annotate_pdf` the passage.
 6. **Underline the PDF** (since 2026-12-12, the user's rule): every new note on a Zotero item comes
-   with underlines in that item's PDF, done right after `write_note`. `get_annotations(key)` first:
-   if the item already has annotations, add none. Otherwise `annotate_pdf` about 30-40 passages,
-   spread over the text: `red` highlight for the thesis, turns and conclusion (6-10), `yellow`
-   highlight for definitions of key concepts and the sentences the note quotes (10-15), `green`
+   with underlines in that item's PDF, done right after `write_note`. Only the pages this note is
+   about: the page range of its reference or chapter, else the first to last page it cites, else
+   (a note on the whole work) the whole text; several notes can share one PDF, each for its part.
+   `get_annotations(key)` first: pages of this note that already have annotations (field `page`)
+   get none; if all of them have some, add nothing (rule of 2026-12-13). On the free pages
+   `annotate_pdf` about 30-40 passages, fewer under 10 pages, spread over them: `red` highlight
+   for the thesis, turns and conclusion (6-10), `yellow` highlight for definitions of key concepts and the sentences the note quotes (10-15), `green`
    underline for examples, interlocutors and context (12-20). **Never pass `tags`.** Comment in
    Italian, one or two sentences in plain words: what the passage says and why it matters. No
    pointer to the note, no "→ Nota", no "§", no links. Copy each passage exactly from
