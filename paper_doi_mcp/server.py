@@ -4625,7 +4625,7 @@ async def coverage_report(project: str | None = None, collection: str | None = N
     tagged cited/<project> (or in a Zotero collection; neither: the whole library) without a
     reading note, without a PDF, or without a 'Verified: … match' line; the reading notes with
     no Zotero item in their reference; notes pointing to an item that no longer exists. The
-    weekly job writes the same per project to the vault inbox."""
+    weekly job writes the same per project to its report on the Pi (weekly_report)."""
     return await asyncio.to_thread(_knowledge().coverage, project, collection)
 
 
@@ -4648,8 +4648,7 @@ async def weekly_report(run_now: bool = False) -> dict:
         text = open(path, encoding="utf-8").read()
     except OSError:
         return {"status": "not_found", "detail": f"report file missing: {path}"}
-    return {"status": "ok", "report": path, "markdown": text,
-            "note": "the Obsidian MCP copies new reports into the vault inbox once an hour"}
+    return {"status": "ok", "report": path, "markdown": text}
 
 
 PROMPT_RULES = ("Regole: allega un DOI solo se find_doi restituisce `match` e verify_doi "
