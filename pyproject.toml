@@ -27,6 +27,7 @@ paper-doi-mcp = "paper_doi_mcp.server:main"
 paper-doi-weekly = "paper_doi_mcp.weekly:main"
 paper-doi-semantic = "paper_doi_mcp.semantic:main"
 paper-doi-philarchive = "paper_doi_mcp.philarchive:main"
+paper-doi-zotero-tidy = "paper_doi_mcp.zotero_tidy:main"
 
 [project.optional-dependencies]
 semantic = [

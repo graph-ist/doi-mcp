@@ -1,0 +1,19 @@
+[Unit]
+Description=Zotero tidy-up, phase 2: Claude Code works through the queue, then ntfy summary
+After=network-online.target
+Wants=network-online.target
+OnFailure=ntfy-alert@%n.service
+
+[Service]
+Type=oneshot
+User=pi
+SupplementaryGroups=zotero-tidy
+UMask=0007
+Environment=HOME=/home/pi
+Environment=PATH=/home/pi/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TIDY_DIR=/var/lib/zotero-tidy
+# NTFY_URL / NTFY_TOKEN only (no API keys for this unit)
+EnvironmentFile=-/etc/zotero-tidy/env
+WorkingDirectory=/var/lib/zotero-tidy
+ExecStart=/home/pi/mcp/doi-mcp/deploy/zotero-tidy-claude.sh
+TimeoutStartSec=2h

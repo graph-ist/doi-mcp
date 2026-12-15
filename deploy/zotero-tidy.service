@@ -1,0 +1,29 @@
+[Unit]
+Description=Zotero tidy-up, phase 1: rules, safe DOIs/ISBNs and the queue for phase 2
+After=network-online.target
+Wants=network-online.target
+OnFailure=ntfy-alert@%n.service
+# phase 2 (Claude Code) works through the queue and sends the ntfy summary
+OnSuccess=zotero-tidy-claude.service
+
+[Service]
+Type=oneshot
+User=doi-mcp
+Group=doi-mcp
+SupplementaryGroups=knowledge zotero-tidy
+UMask=0007
+Environment=STATE_DIRECTORY=/var/lib/doi-mcp
+Environment=KNOWLEDGE_DIR=/var/lib/knowledge
+Environment=TIDY_DIR=/var/lib/zotero-tidy
+Environment=PYTHONDONTWRITEBYTECODE=1
+# doi-mcp keys (OpenAlex, Semantic Scholar, Google Books, contact email) + ZOTERO_USER_ID, ZOTERO_API_KEY
+EnvironmentFile=-/etc/doi-mcp/env
+WorkingDirectory=/home/pi/mcp/doi-mcp
+ExecStart=/home/pi/mcp/doi-mcp/.venv/bin/python -m paper_doi_mcp.zotero_tidy run
+TimeoutStartSec=3h
+ReadWritePaths=/var/lib/zotero-tidy /var/lib/doi-mcp
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/pi/mcp/doi-mcp
+PrivateTmp=true
+NoNewPrivileges=true

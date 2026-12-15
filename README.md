@@ -329,6 +329,7 @@ A release is a git tag `vX.Y.Z` matching `__version__` in `paper_doi_mcp/__init_
 | `paper_doi_mcp/maps.py`, `knowledge.py`, `patents.py` | Persistent maps (SQLite), reading of the Zotero and Obsidian snapshots with coverage and citekeys, EPO OPS |
 | `paper_doi_mcp/corpus.py`, `semantic.py` | FTS5 index of the corpus (notes, pages, annotations) and semantic layer with local embeddings; `paper-doi-semantic download | embed | status` from the command line |
 | `paper_doi_mcp/philarchive.py`, `weekly.py` | OAI-PMH harvest of PhilArchive into a local copy; weekly job (maps, retractions, coverage, harvest, embeddings, backup, report, ntfy) |
+| `paper_doi_mcp/zotero_tidy.py`, `zotero_tidy_rules.json`, `anzsrc_for2020.json` | Weekly tidy-up of the Zotero library (phase 1): field rules, vocabulary of publishers, places, journals and proceedings, safe DOIs and ISBNs, queue for the `zotero-tidy` skill; the ANZSRC FoR 2020 list |
 | `deploy/` | systemd units and timer of the weekly job; `check_creds.py`, a check of the service's credentials on the server, without printing them |
 | `pages/` | Sources of the *Literature maps* and *Knowledge views* pages |
 | `skills/` | The Claude skills that orchestrate the flows between the three MCPs (see below) |
@@ -454,6 +455,16 @@ The tests in `tests/test_contract_flows.py` run the flows between servers on the
 The two snapshots carry `schema_version` (today 1 for both), written by whoever generates them and read by `knowledge.py`: a file with a version greater than the supported one is ignored, and `map_get` reports it in `snapshots.problems`, instead of being misread. Whoever adds a field does not increment the version; whoever changes its meaning or removes one does.
 
 When OpenAlex does not have a seed's bibliography (books, humanities), `map_add_seeds` takes it from Semantic Scholar if there is one; `map_suggest` also uses `cocited_total` (co-citation with any work in the map) to separate the candidates when a single seed links them all, and warns if no seed has a bibliography.
+
+### Weekly Zotero tidy-up
+
+`paper-doi-zotero-tidy run` (units in `deploy/`: `zotero-tidy.service`, `zotero-tidy.timer` on Monday at 06:47, after `doi-weekly`) keeps new Zotero items in the same shape as the rest of the library. It reads all top-level items through the Zotero Web API (`ZOTERO_USER_ID`, `ZOTERO_API_KEY` in `/etc/doi-mcp/env`):
+- items modified since the last run get the field rules: the fields in `clear_fields` of `zotero_tidy_rules.json` are emptied (Rights, Access Date, Short Title, Journal Abbr., Language, Series, Library Catalog), the URL too when there is a DOI; Date keeps the year; Extra keeps only the `Verified:` line; publisher, place, journal and proceedings titles are mapped to the vocabulary;
+- items without a `Verified:` line (never checked) also get a DOI when `find_doi` says `match` without competitors and `verify_doi` says `registered_match` (else `na/doi`), `verify_doi` on an existing DOI, `verify_book` on books (`na/isbn` when nothing exists), empty pages from Crossref, full first names for authors recorded with initials (Crossref, OpenAlex), and the `Verified:` line.
+
+What needs judgement goes into `TIDY_DIR/queue-<date>.json` (default `/var/lib/zotero-tidy`): items without a FoR tag, Title Case titles, abstract candidates and missing abstracts with a PDF, uncertain DOIs and ISBNs, article numbers instead of pages, venue names outside the vocabulary. On success `zotero-tidy-claude.service` (user `pi`) runs Claude Code headless with the `zotero-tidy` skill on that queue (`deploy/zotero-tidy-claude.sh`, MCP servers from `/etc/zotero-tidy/mcp.json`, a fixed list of allowed tools, no deletions), then `paper-doi-zotero-tidy notify` sends the ntfy summary (`NTFY_URL` in `/etc/zotero-tidy/env`). Nothing is written to the vault.
+
+The vocabulary has two layers: `zotero_tidy_rules.json` in the package (`canonical` values and `variants` → canonical, exported from the clean-up of 2026-12-15) and `TIDY_DIR/rules-local.json`, where the skill records new decisions so that the next run resolves the same variant alone. A value also matches a canonical one when they differ only in case, punctuation, "The", legal forms (Inc, Ltd, BV, GmbH) or an acronym in brackets. Copy the local entries into the package file from time to time. Every write is appended to `TIDY_DIR/log.jsonl` with the previous value; `--dry-run` writes only `dryrun-<date>.json` and `dryrun.jsonl`; `--limit N` (default 200) caps the never-checked items per run. `TIDY_DIR` is shared by the two users: `deploy/zotero-tidy.tmpfiles.conf` creates it as `2770 doi-mcp:zotero-tidy`, with `doi-mcp` and `pi` in the group `zotero-tidy`.
 
 ### Long operations (`background`, `map_job_status`)
 

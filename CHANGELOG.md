@@ -4,6 +4,9 @@ Renames and merges of tools break compatibility with clients: after the update t
 
 ## Unreleased
 
+Weekly Zotero tidy-up
+- `paper-doi-zotero-tidy` (`paper_doi_mcp/zotero_tidy.py`): field rules, vocabulary (`zotero_tidy_rules.json`, plus `rules-local.json` on the server), safe DOIs and ISBNs, `Verified:` lines and a queue for the new `zotero-tidy` skill; `notify` sends the ntfy summary. Units `deploy/zotero-tidy.service`, `.timer` (Monday 06:47), `zotero-tidy-claude.service` with `zotero-tidy-claude.sh`, and `zotero-tidy.tmpfiles.conf`. ANZSRC FoR 2020 list in `anzsrc_for2020.json`.
+
 ## 0.10.0 (2026-11-20)
 
 Corpus and search
