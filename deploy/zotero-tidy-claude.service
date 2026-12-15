@@ -12,7 +12,7 @@ UMask=0007
 Environment=HOME=/home/pi
 Environment=PATH=/home/pi/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=TIDY_DIR=/var/lib/zotero-tidy
-# NTFY_URL / NTFY_TOKEN only (no API keys for this unit)
+# NTFY_URL / NTFY_TOKEN and CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`); no API keys for this unit
 EnvironmentFile=-/etc/zotero-tidy/env
 WorkingDirectory=/var/lib/zotero-tidy
 ExecStart=/home/pi/mcp/doi-mcp/deploy/zotero-tidy-claude.sh
