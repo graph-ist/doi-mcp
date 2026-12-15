@@ -9,7 +9,7 @@ PY=/home/pi/mcp/doi-mcp/.venv/bin/python
 QUEUE=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1])).get("queue",""))' "$DIR/state.json" 2>/dev/null)
 N=$("$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sum(len(v) for k,v in d["queue"].items() if k!="errors"))' "$DIR/$QUEUE" 2>/dev/null || echo 0)
 if [ -n "$QUEUE" ] && [ "${N:-0}" -gt 0 ]; then
-  TOOLS="Read,Edit(/var/lib/zotero-tidy/**),WebSearch,WebFetch"
+  TOOLS="Read,Edit(//var/lib/zotero-tidy/**),WebSearch,WebFetch"
   for t in get_item search_items find_dois list_collections create_collection get_fulltext get_outline update_item update_item_links set_verification; do TOOLS="$TOOLS,mcp__zotero__$t"; done
   for t in find_doi verify_doi verify_book google_books paper_table openalex_entity; do TOOLS="$TOOLS,mcp__doi__$t"; done
   timeout 110m claude -p "Usa la skill zotero-tidy: lavora tutta la coda $DIR/$QUEUE (sono $N voci) e alla fine scrivi il file done." \
