@@ -69,6 +69,10 @@ Servers: Zotero MCP (`get_item`, `search_items`, `find_dois`, `list_collections`
   (`get_fulltext` 1–6), then catalogues and the web. Add it if two sources agree; replace a wrong ISBN
   only if two sources from different groups give the right one. Books from before ISBN (≈1970) or
   without one: tag `na/isbn` and say why in the Verified line (an ASIN or a Gutenberg number may go there).
+- Never give a book an ISBN that another `book` in the library already has (`search_items` on the ISBN):
+  Zotero would list the two as duplicates. The EAN of a multi-volume set sold as one pack (e.g. tomi 1A+1B)
+  is not the ISBN of each tome: keep it on one tome at most and tag the others `na/isbn`. A chapter
+  (`bookSection`) sharing its host book's ISBN is correct.
 
 ### identifier (book sections, theses, reports, patents)
 - Book sections: chapter DOI (`find_doi`, `verify_doi`); host book ISBN (`verify_book` on `bookTitle`).
