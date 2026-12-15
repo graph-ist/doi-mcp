@@ -22,7 +22,12 @@ Servers: Zotero MCP (`get_item`, `search_items`, `find_dois`, `list_collections`
 
 ## Sections
 ### classify (items without a FoR tag)
-- Choose 1–3 ANZSRC FoR 2020 **6-digit** fields (usually 2). The official list is
+- Choose 1–3 ANZSRC FoR 2020 **6-digit** fields. One field is fine and common: add a second (or third)
+  only when the work makes a substantial contribution to that field too (e.g. trust in automated driving =
+  520104 human factors + 400703 autonomous vehicles), not for a passing theme, an application domain or a
+  method used incidentally. If in doubt, one. Never add a field just to reach two, nor a near-synonym of one
+  already chosen. A field used by no other item is fine if it is the right code: do not swap it for a more
+  common but less accurate one. The official list is
   `/home/pi/mcp/doi-mcp/paper_doi_mcp/anzsrc_for2020.json`. Prefer codes already used in the library
   (`for_tags` in `/home/pi/mcp/doi-mcp/paper_doi_mcp/zotero_tidy_rules.json`) and reuse their exact tag.
 - Tag: `sub/<code>-<slug>`, slug of 2–4 lowercase words joined by hyphens, like the existing ones
